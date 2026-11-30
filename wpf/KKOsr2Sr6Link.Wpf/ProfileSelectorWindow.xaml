@@ -4,59 +4,86 @@
         Title="{DynamicResource L.ProfileGalleryTitle}"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource Bg}" Foreground="{StaticResource Fg}"
-        ResizeMode="CanResize" PreviewMouseWheel="Window_PreviewMouseWheel">
-    <Grid Margin="14">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+        ResizeMode="CanResize" MinWidth="640" MinHeight="500"
+        PreviewMouseWheel="Window_PreviewMouseWheel" PreviewKeyDown="Window_PreviewKeyDown">
+    <Grid>
+        <Grid Margin="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-        <ItemsControl x:Name="ProfileGrid">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <UniformGrid Columns="4" Rows="3"/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemContainerStyle>
-                <Style TargetType="ContentPresenter">
-                    <Setter Property="HorizontalAlignment" Value="Stretch"/>
-                    <Setter Property="VerticalAlignment" Value="Stretch"/>
-                </Style>
-            </ItemsControl.ItemContainerStyle>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Button Click="ProfileTile_Click" Padding="0" Margin="7" Background="#252B33"
-                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-                        <Border x:Name="TileBorder" BorderBrush="#4A5160" BorderThickness="1" CornerRadius="4" ClipToBounds="True">
-                            <Grid>
-                                <TextBlock Text="{DynamicResource L.NoProfilePreview}" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" Foreground="#8C96A5"/>
-                                <Image Source="{Binding Preview}" Stretch="UniformToFill"/>
-                                <Border VerticalAlignment="Bottom" Background="#CC20252C" Padding="8,5">
-                                    <TextBlock Text="{Binding Key}" TextTrimming="CharacterEllipsis" FontSize="14"/>
-                                </Border>
-                            </Grid>
-                        </Border>
-                    </Button>
-                    <DataTemplate.Triggers>
-                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                            <Setter TargetName="TileBorder" Property="BorderBrush" Value="{StaticResource Accent}"/>
-                            <Setter TargetName="TileBorder" Property="BorderThickness" Value="3"/>
-                        </DataTrigger>
-                    </DataTemplate.Triggers>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+            <ItemsControl x:Name="ProfileGrid">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="4" Rows="3"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                        <Setter Property="VerticalAlignment" Value="Stretch"/>
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Click="ProfileTile_Click" Padding="0" Margin="7" Background="#252B33"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <Border x:Name="TileBorder" BorderBrush="#4A5160" BorderThickness="1" CornerRadius="4" ClipToBounds="True">
+                                <Grid>
+                                    <TextBlock Text="{DynamicResource L.NoProfilePreview}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" Foreground="#8C96A5"/>
+                                    <Image Source="{Binding Preview}" Stretch="UniformToFill"/>
+                                    <Border VerticalAlignment="Bottom" Background="#CC20252C" Padding="8,5">
+                                        <TextBlock Text="{Binding Key}" TextTrimming="CharacterEllipsis" FontSize="14"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Button>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="TileBorder" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="TileBorder" Property="BorderThickness" Value="3"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
-        <Grid Grid.Row="1" Margin="7,8,7,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <Button x:Name="PreviousPageButton" Grid.Column="0" Content="{DynamicResource L.PreviousPage}" Click="PreviousPage_Click"/>
-            <TextBlock x:Name="PageLabel" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14"/>
-            <Button x:Name="NextPageButton" Grid.Column="2" Content="{DynamicResource L.NextPage}" Click="NextPage_Click"/>
+            <Grid Grid.Row="1" Margin="7,8,7,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="PreviousPageButton" Grid.Column="0" Content="{DynamicResource L.PreviousPage}" Click="PreviousPage_Click"/>
+                <TextBlock x:Name="PageLabel" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14"/>
+                <Button x:Name="NextPageButton" Grid.Column="2" Content="{DynamicResource L.NextPage}" Click="NextPage_Click"/>
+            </Grid>
+        </Grid>
+
+        <!-- 點一張圖後先在視窗中央確認，順便能刪掉不要的 profile -->
+        <Grid x:Name="ConfirmPanel" Visibility="Collapsed" Background="#B3000000">
+            <Border Background="{StaticResource PanelDark}" BorderBrush="#4A5160" BorderThickness="1"
+                    CornerRadius="6" Padding="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <Border Width="560" Height="315" Background="#252B33" BorderBrush="#4A5160"
+                            BorderThickness="1" CornerRadius="3" ClipToBounds="True">
+                        <Grid>
+                            <TextBlock Text="{DynamicResource L.NoProfilePreview}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" Foreground="#8C96A5"/>
+                            <Image x:Name="ConfirmPreview" Stretch="Uniform"/>
+                        </Grid>
+                    </Border>
+                    <TextBlock x:Name="ConfirmKeyLabel" Margin="0,10" FontSize="14" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" KeyboardNavigation.TabNavigation="Cycle">
+                        <Button x:Name="ConfirmLoadButton" Content="{DynamicResource L.LoadProfile}" Click="ConfirmLoad_Click"/>
+                        <Button Content="{DynamicResource L.Cancel}" Click="ConfirmCancel_Click"/>
+                        <Button x:Name="ConfirmDeleteButton" Content="{DynamicResource L.DeleteProfile}" Click="ConfirmDelete_Click"
+                                ToolTip="{DynamicResource L.BoundProfileDeleteBlocked}" ToolTipService.ShowOnDisabled="True"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </Window>

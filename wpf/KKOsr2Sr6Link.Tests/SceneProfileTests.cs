@@ -153,6 +153,70 @@ public class SceneProfileTests
     }
 
     [Fact]
+    public void DeleteProfile_RemovesAllProfileFiles_AndKeepsOtherProfiles()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "kkdelete_" + Path.GetRandomFileName());
+        Directory.CreateDirectory(root);
+        try
+        {
+            var keep = AxisInfo.ProfileStem(root, "keep");
+            var gone = AxisInfo.ProfileStem(root, "gone");
+            SceneFiles.SaveActionSet(keep, Axes(2), Parts());
+            SceneFiles.SaveActionSet(gone, Axes(2), Parts());
+            File.WriteAllText(AxisInfo.ProfileRawPath(root, "gone"), "raw");
+            File.WriteAllText(AxisInfo.ProfilePreviewPath(root, "gone"), "png");
+
+            SceneFiles.DeleteProfile(root, "gone");
+
+            Assert.False(SceneFiles.HasAnyActionSetFiles(gone));
+            Assert.False(File.Exists(AxisInfo.ProfileRawPath(root, "gone")));
+            Assert.False(File.Exists(AxisInfo.ProfilePreviewPath(root, "gone")));
+            Assert.True(SceneFiles.TryLoadActionSet(keep, out _, out _));
+
+            // 只有軸檔、沒有 raw 和預覽圖也能刪
+            var bare = AxisInfo.ProfileStem(root, "bare");
+            SceneFiles.SaveActionSet(bare, Axes(1), Parts());
+            SceneFiles.DeleteProfile(root, "bare");
+            Assert.False(SceneFiles.HasAnyActionSetFiles(bare));
+
+            // 不合法的 key 在刪檔前就被擋下
+            Assert.Throws<ArgumentException>(() => SceneFiles.DeleteProfile(root, "..\\escape"));
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
+    public void DefaultProfileKey_UsesSceneCardName_AndFallsBackToTimestamp()
+    {
+        var gameRoot = Path.Combine(Path.GetTempPath(), "kkkeys_" + Path.GetRandomFileName());
+        Directory.CreateDirectory(gameRoot);
+        try
+        {
+            var now = new DateTime(2026, 12, 1, 9, 30, 0);
+            const string timestamp = "2026_1201_0930_00_000";
+            string dataDir = Path.Combine(gameRoot, "UserData", "KK_osr_sr6_link");
+            string scene = Path.Combine(dataDir, "halloween_night.txt");
+
+            Assert.Equal("halloween_night", SceneFiles.DefaultProfileKey(scene, gameRoot, now));
+
+            // 同名的 profile 已經存在時退回時間戳
+            SceneFiles.SaveActionSet(AxisInfo.ProfileStem(gameRoot, "halloween_night"), Axes(2), Parts());
+            Assert.Equal(timestamp, SceneFiles.DefaultProfileKey(scene, gameRoot, now));
+            Assert.Equal(timestamp, SceneFiles.DefaultProfileKey(Path.Combine(dataDir, "bad|name.txt"), gameRoot, now));
+            Assert.Equal(timestamp, SceneFiles.DefaultProfileKey(Path.Combine("elsewhere", "scene.txt"), gameRoot, now));
+        }
+        finally { Directory.Delete(gameRoot, true); }
+    }
+
+    [Fact]
+    public void SceneCardPath_MapsDataPathToStudioCardKeepingSubfolders()
+    {
+        Assert.Equal("G/UserData/studio/scene/sub/x.png",
+            SceneFiles.SceneCardPath("G/userdata/kk_osr_sr6_link/sub/x.TXT"));
+        Assert.Null(SceneFiles.SceneCardPath(Path.Combine("elsewhere", "x.txt")));
+    }
+
+    [Fact]
     public void LegacySceneData_IsDetectedFromRawTxtOrActionSidecars()
     {
         var dir = Path.Combine(Path.GetTempPath(), "kklegacy_" + Path.GetRandomFileName());

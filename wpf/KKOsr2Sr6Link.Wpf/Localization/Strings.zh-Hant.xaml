@@ -62,6 +62,11 @@
     <s:String x:Key="L.NextPage">下一頁</s:String>
     <s:String x:Key="L.ProfilePage">第 {0} / {1} 頁</s:String>
     <s:String x:Key="L.UnbindProfile">解除 profile 綁定</s:String>
+    <s:String x:Key="L.LoadProfile">載入</s:String>
+    <s:String x:Key="L.Cancel">取消</s:String>
+    <s:String x:Key="L.DeleteProfile">刪除</s:String>
+    <s:String x:Key="L.DeleteProfileConfirm">確定刪除共用 profile {0}？綁定它的場景會變成損壞。</s:String>
+    <s:String x:Key="L.BoundProfileDeleteBlocked">目前綁定的 profile 請先解除綁定再刪除</s:String>
     <s:String x:Key="L.OpenFolders">開啟腳本資料夾</s:String>
 
     <!-- settings page -->

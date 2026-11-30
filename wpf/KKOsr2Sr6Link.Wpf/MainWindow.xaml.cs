@@ -756,20 +756,9 @@ public partial class MainWindow : Window
         string path = ResolvedPath();
         string root = GameRootFor(path);
         SceneFiles.CopyFileIfExists(_rawDataPath, AxisInfo.ProfileRawPath(root, profileKey));
-        string? previewPath = CardPreviewPath(path);
+        string? previewPath = SceneFiles.SceneCardPath(path);
         if (previewPath != null)
             SceneFiles.CopyFileIfExists(previewPath, AxisInfo.ProfilePreviewPath(root, profileKey));
-    }
-
-    private static string? CardPreviewPath(string path)
-    {
-        string normalized = path.Replace('\\', '/');
-        int idx = normalized.IndexOf("/UserData/KK_osr_sr6_link/", StringComparison.OrdinalIgnoreCase);
-        if (idx < 0) return null;
-        string previewPath = normalized[..idx] + "/UserData/studio/scene/" + normalized[(idx + "/UserData/KK_osr_sr6_link/".Length)..];
-        return previewPath.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)
-            ? previewPath[..^4] + ".png"
-            : previewPath;
     }
 
     private static BitmapImage? LoadBitmap(string path)
@@ -791,7 +780,7 @@ public partial class MainWindow : Window
     private void LoadPreview(string path)
     {
         ScenePreview.Source = null;
-        string? previewPath = CardPreviewPath(path);
+        string? previewPath = SceneFiles.SceneCardPath(path);
         if (previewPath != null) ScenePreview.Source = LoadBitmap(previewPath);
     }
 
@@ -983,11 +972,14 @@ public partial class MainWindow : Window
         string path = _filePath;
         string root = GameRootFor(ResolvedPath());
         var dialog = new ProfileSelectorWindow(this, root, _profiles, shared ? _profileKey : "");
-        if (dialog.ShowDialog() != true || string.IsNullOrEmpty(dialog.SelectedProfileKey)) return;
-        // 圖庫開著時 plugin 可能已經換場景，這時綁下去會寫進新場景的卡片
-        if (path != _filePath) return;
+        bool confirmed = dialog.ShowDialog() == true && !string.IsNullOrEmpty(dialog.SelectedProfileKey);
+        string key = confirmed ? dialog.SelectedProfileKey! : "";
 
-        string key = dialog.SelectedProfileKey;
+        // 圖庫裡可能刪了 profile，也可能 plugin 已經換了場景
+        RefreshProfileList();
+        UpdateProfileUi();
+        if (key == "" || path != _filePath) return;
+
         if (shared && string.Equals(key, _profileKey, StringComparison.Ordinal))
         {
             // 點同一張圖：重讀會丟掉未存的編輯，只有綁定還沒寫進卡片時才需要重送
@@ -1045,7 +1037,8 @@ public partial class MainWindow : Window
     private bool TryReadNewProfileKey(out string key)
     {
         key = ProfileKeyBox.Text.Trim();
-        if (key.Length == 0) key = AxisInfo.TimestampProfileKey(DateTime.Now);
+        if (key.Length == 0)
+            key = SceneFiles.DefaultProfileKey(ResolvedPath(), GameRootFor(ResolvedPath()), DateTime.Now);
         if (!AxisInfo.TryValidateProfileKey(key, out var error))
         { Status(L("St.ProfileKeyInvalid", error)); return false; }
         string stem = AxisInfo.ProfileStem(GameRootFor(ResolvedPath()), key);

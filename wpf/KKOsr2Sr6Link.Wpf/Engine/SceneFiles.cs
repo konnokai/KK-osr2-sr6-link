@@ -186,6 +186,48 @@ public static class SceneFiles
         AtomicFile.Copy(source, destination);
     }
 
+    /// <summary>Card PNG path for a raw scene data path, or null when it is outside the link data folder.</summary>
+    public static string? SceneCardPath(string path)
+    {
+        string normalized = path.Replace('\\', '/');
+        int idx = normalized.IndexOf("/UserData/KK_osr_sr6_link/", StringComparison.OrdinalIgnoreCase);
+        if (idx < 0) return null;
+        string cardPath = normalized[..idx] + "/UserData/studio/scene/" + normalized[(idx + "/UserData/KK_osr_sr6_link/".Length)..];
+        return cardPath.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)
+            ? cardPath[..^4] + ".png"
+            : cardPath;
+    }
+
+    /// <summary>Profile key taken from the scene card name; an invalid or taken name uses the timestamp.</summary>
+    public static string DefaultProfileKey(string scenePath, string gameRoot, DateTime now)
+    {
+        string? cardPath = SceneCardPath(scenePath);
+        string name = cardPath == null ? "" : Path.GetFileNameWithoutExtension(cardPath);
+        if (AxisInfo.IsValidProfileKey(name) &&
+            !HasAnyActionSetFiles(AxisInfo.ProfileStem(gameRoot, name)))
+            return name;
+        return AxisInfo.TimestampProfileKey(now);
+    }
+
+    public static void DeleteProfile(string gameRoot, string profileKey)
+    {
+        string stem = AxisInfo.ProfileStem(gameRoot, profileKey);
+        var paths = AxisInfo.All.Select(a => AxisInfo.Sr6ScriptPath(stem, a)).ToList();
+        paths.Add(AxisInfo.Sr6CfgPath(stem));
+        paths.Add(AxisInfo.ProfileRawPath(gameRoot, profileKey));
+        paths.Add(AxisInfo.ProfilePreviewPath(gameRoot, profileKey));
+
+        // 卡住一個檔就全部停手會留下半套 profile；全部試過再一次回報
+        Exception? firstError = null;
+        foreach (var path in paths)
+        {
+            try { File.Delete(path); }
+            catch (Exception ex) { firstError ??= ex; }
+        }
+        if (firstError != null)
+            throw new IOException($"Could not delete {profileKey}.", firstError);
+    }
+
     public static bool HasAnyActionSetFiles(string stem)
         => AxisInfo.All.Select(a => AxisInfo.Sr6ScriptPath(stem, a)).Append(AxisInfo.Sr6CfgPath(stem)).Any(File.Exists);
 

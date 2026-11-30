@@ -15,8 +15,8 @@ using KKOsr2Sr6Link.Wpf.Localization;
 namespace KKOsr2Sr6Link.Wpf;
 
 /// <summary>
-/// Selects a shared profile from a paged preview gallery. Clicking a tile returns its key;
-/// MainWindow binds it immediately.
+/// Selects a shared profile from a paged preview gallery. A tile opens a centered confirmation
+/// with load, cancel and delete; loading returns the key and MainWindow binds it.
 /// </summary>
 public partial class ProfileSelectorWindow : Window
 {
@@ -29,8 +29,9 @@ public partial class ProfileSelectorWindow : Window
     };
 
     private readonly string _gameRoot;
-    private readonly IReadOnlyList<string> _profiles;
+    private readonly List<string> _profiles;
     private readonly string _selectedKey;
+    private string _pendingKey = "";
     private int _page;
     private int _wheelDelta;
 
@@ -43,10 +44,10 @@ public partial class ProfileSelectorWindow : Window
         InitializeComponent();
         Owner = owner;
         _gameRoot = gameRoot;
-        _profiles = profiles;
+        _profiles = profiles.ToList();
         _selectedKey = selectedKey;
 
-        int selectedIndex = profiles.ToList().IndexOf(selectedKey);
+        int selectedIndex = _profiles.IndexOf(selectedKey);
         _page = selectedIndex < 0 ? 0 : selectedIndex / ProfilesPerPage;
         ApplyDefaultSize(owner);
         ShowPage();
@@ -101,8 +102,47 @@ public partial class ProfileSelectorWindow : Window
     private void ProfileTile_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as Button)?.DataContext is not ProfileTile tile) return;
-        SelectedProfileKey = tile.Key;
+        _pendingKey = tile.Key;
+        ConfirmPreview.Source = tile.Preview;
+        ConfirmKeyLabel.Text = tile.Key;
+        // 刪掉目前綁定的 profile 不會解除綁定，下次存檔又會把它寫回來，所以不給刪
+        ConfirmDeleteButton.IsEnabled = !string.Equals(tile.Key, _selectedKey, StringComparison.Ordinal);
+        ConfirmPanel.Visibility = Visibility.Visible;
+        ConfirmLoadButton.Focus();
+    }
+
+    private void ConfirmLoad_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_pendingKey)) return;
+        SelectedProfileKey = _pendingKey;
         DialogResult = true;
+    }
+
+    private void ConfirmCancel_Click(object sender, RoutedEventArgs e) => HideConfirm();
+
+    private void ConfirmDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_pendingKey)) return;
+        if (MessageBox.Show(this, Loc.T("L.DeleteProfileConfirm", _pendingKey), Loc.T("L.DeleteProfile"),
+                MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) != MessageBoxResult.OK)
+            return;
+        try { SceneFiles.DeleteProfile(_gameRoot, _pendingKey); }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, Loc.T("L.DeleteProfile"), MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        _profiles.Remove(_pendingKey);
+        HideConfirm();
+        ShowPage();
+    }
+
+    private void HideConfirm()
+    {
+        _pendingKey = "";
+        ConfirmPreview.Source = null;
+        ConfirmPanel.Visibility = Visibility.Collapsed;
     }
 
     private void PreviousPage_Click(object sender, RoutedEventArgs e) => MovePage(-1);
@@ -113,11 +153,18 @@ public partial class ProfileSelectorWindow : Window
     private void Window_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
         e.Handled = true;
-        if (e.Delta == 0) return;
+        if (ConfirmPanel.Visibility == Visibility.Visible || e.Delta == 0) return;
         _wheelDelta += e.Delta;
         if (Math.Abs(_wheelDelta) < 120) return;
         MovePage(_wheelDelta > 0 ? -1 : 1);
         _wheelDelta = 0;
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (ConfirmPanel.Visibility != Visibility.Visible || e.Key != Key.Escape) return;
+        HideConfirm();
+        e.Handled = true;
     }
 
     private void MovePage(int delta)

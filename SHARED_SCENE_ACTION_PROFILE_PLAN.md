@@ -72,7 +72,7 @@ No new bundled action format is required. Reuse `SceneFiles.LoadSr6Script`, `Sav
 
 `profileKey` rules:
 
-- It is an immutable filename stem selected when the profile is created.
+- It is an immutable filename stem selected when the profile is created. Deleting a profile frees its key, so a new profile created with the same key takes over every scene whose `.sr6ref` or card metadata still names it.
 - It is stored without an absolute path.
 - It must pass normal Windows filename validation.
 - It must not contain directory separators, `|`, or `:`, and it must not equal `.` or `..`.
@@ -239,15 +239,17 @@ Add the shared-profile controls near the current Save button in `MainWindow.xaml
 Required UI state:
 
 - Current source: `Scene local` or `Shared: <profileKey>`.
-- Profile selector listing complete profiles under `_profiles`; clicking a tile binds it immediately, with no separate load button.
-- `Create shared profile` sits above the selector: save the current in-memory axes and parts under a new validated key, bind the current scene, update `.sr6ref`, and notify the plugin.
+- Profile selector listing complete profiles under `_profiles`; clicking a tile opens a centered confirmation with the enlarged preview and `Load`, `Cancel`, `Delete`.
+- `Load` binds the profile to the scene.
+- `Delete` removes the profile's six axis files, `.sr6cfg`, and the optional raw `.txt` and preview `.png`, after an OK/Cancel prompt. Scenes still bound to it become broken references and show the broken warning on their next load. The profile bound to the open scene cannot be deleted here; unbind it first.
+- `Create shared profile` sits above the selector: save the current in-memory axes and parts under a new validated key, bind the current scene, update `.sr6ref`, and notify the plugin. An empty key field uses the scene card name; when that name is invalid or already taken, it uses the current time as `yyyy_MMdd_HHmm_ss_fff`.
 - `Clear shared binding`: clear the reference and return to a safe scene-local source only when one exists or after explicitly saving the current data locally.
 - Existing Save button writes to the active source, so a bound shared profile is saved through it and needs no separate shared Save button.
 - Show `Save the Studio scene once to store this binding in the card` after a binding change.
 
 The earlier `Fork profile` control is dropped: it behaved exactly like `Create shared profile`. Creating a profile from a bound scene still gives an independent copy.
 
-Do not add profile rename, profile deletion, profile usage counting, live file watching, or batch card rewriting in this phase.
+Do not add profile rename, profile usage counting, live file watching, or batch card rewriting in this phase.
 
 Add all user-visible strings to both localization dictionaries:
 

@@ -62,6 +62,11 @@
     <s:String x:Key="L.NextPage">next</s:String>
     <s:String x:Key="L.ProfilePage">page {0} / {1}</s:String>
     <s:String x:Key="L.UnbindProfile">unbind profile</s:String>
+    <s:String x:Key="L.LoadProfile">load</s:String>
+    <s:String x:Key="L.Cancel">cancel</s:String>
+    <s:String x:Key="L.DeleteProfile">delete</s:String>
+    <s:String x:Key="L.DeleteProfileConfirm">Delete shared profile {0}? Scenes bound to it will break.</s:String>
+    <s:String x:Key="L.BoundProfileDeleteBlocked">unbind the current profile before deleting it</s:String>
     <s:String x:Key="L.OpenFolders">open scripts folders</s:String>
 
     <!-- settings page -->
