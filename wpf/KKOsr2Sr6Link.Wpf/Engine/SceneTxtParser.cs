@@ -20,7 +20,11 @@ public sealed class ParsedScene
 ///   9..14  blowjob   (insert, sway, surge, twist, roll, pitch  -- note surge/sway swapped vs normal),
 ///   15..20 breastsex (insert, surge, sway, twist, roll, pitch),
 ///   21..26 handjobL  (insert, surge, sway, twist, roll, pitch),
-///   27..32 handjobR  (insert, surge, sway, twist, roll, pitch).
+///   27..32 handjobR  (insert, surge, sway, twist, roll, pitch),
+///   33..38 thighsex, 39..44 buttsex,
+///   45..50 footjobL, 51..56 footjobR, 57..62 footjobB,
+///   63..68 armpitL, 69..74 armpitR.
+/// Old files stop at 32; the extra modes stay empty and the app asks for a rescan.
 /// The blowjob surge/sway swap is reproduced verbatim from the original.
 /// </summary>
 public static class SceneTxtParser
@@ -85,6 +89,61 @@ public static class SceneTxtParser
             d.HandjobRTwists.Add(F(f[30]));
             d.HandjobRRolls.Add(F(f[31]));
             d.HandjobRPitchs.Add(F(f[32]));
+
+            // 新模式欄位是選配；遇到短行就把整個配對的新模式清空，避免串流長度不一致
+            if (d.HasExtraModes)
+            {
+                if (f.Length < 75)
+                {
+                    ClearExtraModes(d);
+                    d.HasExtraModes = false;
+                }
+                else
+                {
+                    d.ThighsexInserts.Add(F(f[33]));
+                    d.ThighsexSurges.Add(F(f[34]));
+                    d.ThighsexSways.Add(F(f[35]));
+                    d.ThighsexTwists.Add(F(f[36]));
+                    d.ThighsexRolls.Add(F(f[37]));
+                    d.ThighsexPitchs.Add(F(f[38]));
+                    d.ButtsexInserts.Add(F(f[39]));
+                    d.ButtsexSurges.Add(F(f[40]));
+                    d.ButtsexSways.Add(F(f[41]));
+                    d.ButtsexTwists.Add(F(f[42]));
+                    d.ButtsexRolls.Add(F(f[43]));
+                    d.ButtsexPitchs.Add(F(f[44]));
+                    d.FootjobLInserts.Add(F(f[45]));
+                    d.FootjobLSurges.Add(F(f[46]));
+                    d.FootjobLSways.Add(F(f[47]));
+                    d.FootjobLTwists.Add(F(f[48]));
+                    d.FootjobLRolls.Add(F(f[49]));
+                    d.FootjobLPitchs.Add(F(f[50]));
+                    d.FootjobRInserts.Add(F(f[51]));
+                    d.FootjobRSurges.Add(F(f[52]));
+                    d.FootjobRSways.Add(F(f[53]));
+                    d.FootjobRTwists.Add(F(f[54]));
+                    d.FootjobRRolls.Add(F(f[55]));
+                    d.FootjobRPitchs.Add(F(f[56]));
+                    d.FootjobBInserts.Add(F(f[57]));
+                    d.FootjobBSurges.Add(F(f[58]));
+                    d.FootjobBSways.Add(F(f[59]));
+                    d.FootjobBTwists.Add(F(f[60]));
+                    d.FootjobBRolls.Add(F(f[61]));
+                    d.FootjobBPitchs.Add(F(f[62]));
+                    d.ArmpitLInserts.Add(F(f[63]));
+                    d.ArmpitLSurges.Add(F(f[64]));
+                    d.ArmpitLSways.Add(F(f[65]));
+                    d.ArmpitLTwists.Add(F(f[66]));
+                    d.ArmpitLRolls.Add(F(f[67]));
+                    d.ArmpitLPitchs.Add(F(f[68]));
+                    d.ArmpitRInserts.Add(F(f[69]));
+                    d.ArmpitRSurges.Add(F(f[70]));
+                    d.ArmpitRSways.Add(F(f[71]));
+                    d.ArmpitRTwists.Add(F(f[72]));
+                    d.ArmpitRRolls.Add(F(f[73]));
+                    d.ArmpitRPitchs.Add(F(f[74]));
+                }
+            }
         }
         return scene;
     }
@@ -140,6 +199,24 @@ public static class SceneTxtParser
     }
 
     private static int Clamp(int v) => v < 0 ? 0 : v > 999 ? 999 : v;
+
+    private static void ClearExtraModes(LovemakingData d)
+    {
+        d.ThighsexInserts.Clear(); d.ThighsexSurges.Clear(); d.ThighsexSways.Clear();
+        d.ThighsexTwists.Clear(); d.ThighsexRolls.Clear(); d.ThighsexPitchs.Clear();
+        d.ButtsexInserts.Clear(); d.ButtsexSurges.Clear(); d.ButtsexSways.Clear();
+        d.ButtsexTwists.Clear(); d.ButtsexRolls.Clear(); d.ButtsexPitchs.Clear();
+        d.FootjobLInserts.Clear(); d.FootjobLSurges.Clear(); d.FootjobLSways.Clear();
+        d.FootjobLTwists.Clear(); d.FootjobLRolls.Clear(); d.FootjobLPitchs.Clear();
+        d.FootjobRInserts.Clear(); d.FootjobRSurges.Clear(); d.FootjobRSways.Clear();
+        d.FootjobRTwists.Clear(); d.FootjobRRolls.Clear(); d.FootjobRPitchs.Clear();
+        d.FootjobBInserts.Clear(); d.FootjobBSurges.Clear(); d.FootjobBSways.Clear();
+        d.FootjobBTwists.Clear(); d.FootjobBRolls.Clear(); d.FootjobBPitchs.Clear();
+        d.ArmpitLInserts.Clear(); d.ArmpitLSurges.Clear(); d.ArmpitLSways.Clear();
+        d.ArmpitLTwists.Clear(); d.ArmpitLRolls.Clear(); d.ArmpitLPitchs.Clear();
+        d.ArmpitRInserts.Clear(); d.ArmpitRSurges.Clear(); d.ArmpitRSways.Clear();
+        d.ArmpitRTwists.Clear(); d.ArmpitRRolls.Clear(); d.ArmpitRPitchs.Clear();
+    }
 
     private static float F(string s)
         => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : 0f;

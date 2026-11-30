@@ -73,6 +73,28 @@ public class SceneFilesTests
     }
 
     [Fact]
+    public void Sr6Cfg_NewModes_PassThroughVerbatim()
+    {
+        var path = Temp(".sr6cfg");
+        try
+        {
+            var parts = new List<ScenePart>
+            {
+                new() { Part = 0, LovemakingMode = "thighsex", Charas = "g-b" },
+                new() { Part = 10, LovemakingMode = "footjobB", Charas = "g-b" },
+                new() { Part = 20, LovemakingMode = "armpitR", Charas = "g-b" },
+            };
+            SceneFiles.SaveSr6Cfg(path, parts);
+
+            var loaded = SceneFiles.LoadSr6Cfg(path);
+            Assert.Equal("thighsex", loaded[0].LovemakingMode);
+            Assert.Equal("footjobB", loaded[1].LovemakingMode);
+            Assert.Equal("armpitR", loaded[2].LovemakingMode);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void Funscript_Export_MapsTimeAndPosition_SkipsMinusOne()
     {
         var path = Temp(".funscript");

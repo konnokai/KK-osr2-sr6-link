@@ -57,7 +57,8 @@ One folder per component (file paths below are written relative to these):
   - `L0` insert (stroke), `L1` surge, `L2` sway
   - `R0` twist, `R1` roll, `R2` pitch
   - These names appear everywhere as parallel sets of variables/lists (`L0s`, `silderL0`, `scripter3L0`, `config_L0`, …). Changes to one axis almost always need to be mirrored across all six.
-- Per "lovemaking mode" the plugin also tracks separate sample sets: default, `blowjob_*`, `breastsex_*`, `handjobL_*`, `handjobR_*` (see `Lovemaking_data` in `mainwindow.h`).
+- Per "lovemaking mode" the plugin also tracks separate sample sets: default, `blowjob_*`, `breastsex_*`, `handjobL_*`, `handjobR_*`, `thighsex_*`, `buttsex_*`, `footjobL/R/B_*`, `armpitL/R_*` (the plugin's `Action_data` is the source of truth; the first five modes match `Lovemaking_data` in `mainwindow.h`). Every mode is sampled for every frame; the app picks one mode per scene part.
+- Raw scene `.txt` lines have 75 fields: 0–8 default/body width, 9–32 the original four modes, 33–74 `thighsex`, `buttsex`, `footjobL`, `footjobR`, `footjobB`, `armpitL`, `armpitR`. Old 33-field files still load; the new modes stay empty until the scene is rescanned.
 - Every message in both directions ends with `\n`. Receivers buffer the stream and split on `\n` (one socket read can hold several messages or part of one). The Qt app does not do this and no longer works with the current plugin; it is kept only as history.
 - Plugin → app messages: `path|index|interval[|profileKey]` while a scene is loaded, and the bare word `clear` when the user clicks Init in Studio. The WPF app (`LinkServer.SceneCleared`) then drops its scene the same way a scene switch does: unsaved edits are discarded, and the outputs return to mid over 1 s. `interval` (seconds) sets the WPF `PlaybackEngine.IntervalMs`, the time between two frames sent to devices.
 - App → plugin commands: `0:` play/pause, `1:<index>` seek, `2:<chara>` select, `3:<girl>-<boy>` show, `4:<girl>-<boy>` hide (`<boy>` is a `chaM_` or `chaP_` label; WPF `CharacterPair` accepts both), `5:<profileKey>` bind profile (empty key clears it; "unbind profile" in WPF sends it, and refuses to run while the plugin is disconnected because only the plugin can clear the key stored in the card).
@@ -94,7 +95,7 @@ File writes go through `AtomicFile`: write `<file>.tmp`, then move it over the t
 - Strings live in swappable `ResourceDictionary` files `Strings.<lang>.xaml` (`en`, `zh-Hant`). XAML binds them with `{DynamicResource L.*}` (static UI) / `{DynamicResource St.*}` (status messages); swapping the merged dictionary updates everything live.
 - `Loc.SetLanguage(lang)` swaps the dictionary; `Loc.T(key)` / `Loc.T(key, args)` resolve a string (or format one) from code. `MainWindow` aliases these as `L(...)`.
 - Persisted in `config.ini` `[App]/language`; applied in the `MainWindow` ctor **before** `InitializeComponent` so `DynamicResource` resolves. The selector lives on PageSettings (`Language_Changed`).
-- Adding a string: add the key to **both** dictionaries (a missing key falls back to the key text). Do **not** localize strings used as logic keys — lovemaking-mode values (`normal`/`blowjob`/…) and axis names (`L0`–`R2`) are matched/saved by their literal text.
+- Adding a string: add the key to **both** dictionaries (a missing key falls back to the key text). Do **not** localize strings used as logic keys — lovemaking-mode values (`normal`/`blowjob`/…) and axis names (`L0`–`R2`) are matched/saved by their literal text. The mode dropdown keeps the key in `ComboBoxItem.Tag`; its `Content` is the localized `L.Mode*` label.
 
 ## Conventions / gotchas
 

@@ -34,8 +34,10 @@ public sealed class SceneActionSet
 
 /// <summary>
 /// Raw per-character-pair sample sets captured by the plugin, one entry per "chaF…-chaM…"
-/// block in the scene .txt. Six modes (default + blowjob/breastsex/handjobL/handjobR), each
-/// with six float axis streams. Mirrors Lovemaking_data in mainwindow.h.
+/// block in the scene .txt. Twelve modes (default + blowjob/breastsex/handjobL/handjobR +
+/// thighsex/buttsex/footjobL/footjobR/footjobB/armpitL/armpitR), each with six float axis
+/// streams. The plugin's `Action_data` is the source of truth; the first five modes match
+/// `Lovemaking_data` in mainwindow.h.
 /// </summary>
 public sealed class LovemakingData
 {
@@ -76,6 +78,58 @@ public sealed class LovemakingData
     public List<float> HandjobRTwists { get; } = new();
     public List<float> HandjobRRolls { get; } = new();
     public List<float> HandjobRPitchs { get; } = new();
+
+    public List<float> ThighsexInserts { get; } = new();
+    public List<float> ThighsexSurges { get; } = new();
+    public List<float> ThighsexSways { get; } = new();
+    public List<float> ThighsexTwists { get; } = new();
+    public List<float> ThighsexRolls { get; } = new();
+    public List<float> ThighsexPitchs { get; } = new();
+
+    public List<float> ButtsexInserts { get; } = new();
+    public List<float> ButtsexSurges { get; } = new();
+    public List<float> ButtsexSways { get; } = new();
+    public List<float> ButtsexTwists { get; } = new();
+    public List<float> ButtsexRolls { get; } = new();
+    public List<float> ButtsexPitchs { get; } = new();
+
+    public List<float> FootjobLInserts { get; } = new();
+    public List<float> FootjobLSurges { get; } = new();
+    public List<float> FootjobLSways { get; } = new();
+    public List<float> FootjobLTwists { get; } = new();
+    public List<float> FootjobLRolls { get; } = new();
+    public List<float> FootjobLPitchs { get; } = new();
+
+    public List<float> FootjobRInserts { get; } = new();
+    public List<float> FootjobRSurges { get; } = new();
+    public List<float> FootjobRSways { get; } = new();
+    public List<float> FootjobRTwists { get; } = new();
+    public List<float> FootjobRRolls { get; } = new();
+    public List<float> FootjobRPitchs { get; } = new();
+
+    public List<float> FootjobBInserts { get; } = new();
+    public List<float> FootjobBSurges { get; } = new();
+    public List<float> FootjobBSways { get; } = new();
+    public List<float> FootjobBTwists { get; } = new();
+    public List<float> FootjobBRolls { get; } = new();
+    public List<float> FootjobBPitchs { get; } = new();
+
+    public List<float> ArmpitLInserts { get; } = new();
+    public List<float> ArmpitLSurges { get; } = new();
+    public List<float> ArmpitLSways { get; } = new();
+    public List<float> ArmpitLTwists { get; } = new();
+    public List<float> ArmpitLRolls { get; } = new();
+    public List<float> ArmpitLPitchs { get; } = new();
+
+    public List<float> ArmpitRInserts { get; } = new();
+    public List<float> ArmpitRSurges { get; } = new();
+    public List<float> ArmpitRSways { get; } = new();
+    public List<float> ArmpitRTwists { get; } = new();
+    public List<float> ArmpitRRolls { get; } = new();
+    public List<float> ArmpitRPitchs { get; } = new();
+
+    // 舊版 .txt 沒有新模式欄位；parser 一旦遇到短行就把整組新模式清空
+    public bool HasExtraModes { get; set; } = true;
 }
 
 /// <summary>

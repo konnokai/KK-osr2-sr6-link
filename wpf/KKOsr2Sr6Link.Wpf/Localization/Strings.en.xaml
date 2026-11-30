@@ -33,6 +33,18 @@
     <s:String x:Key="L.BoysList">boys_list</s:String>
     <s:String x:Key="L.SelectPart">select part</s:String>
     <s:String x:Key="L.LovemakingMode">lovemaking mode</s:String>
+    <s:String x:Key="L.ModeNormal">normal</s:String>
+    <s:String x:Key="L.ModeBlowjob">blowjob</s:String>
+    <s:String x:Key="L.ModeBreastsex">breast sex</s:String>
+    <s:String x:Key="L.ModeHandjobL">left hand</s:String>
+    <s:String x:Key="L.ModeHandjobR">right hand</s:String>
+    <s:String x:Key="L.ModeThighsex">thigh sex</s:String>
+    <s:String x:Key="L.ModeButtsex">butt sex</s:String>
+    <s:String x:Key="L.ModeFootjobL">left foot</s:String>
+    <s:String x:Key="L.ModeFootjobR">right foot</s:String>
+    <s:String x:Key="L.ModeFootjobB">both feet</s:String>
+    <s:String x:Key="L.ModeArmpitL">left armpit</s:String>
+    <s:String x:Key="L.ModeArmpitR">right armpit</s:String>
     <s:String x:Key="L.Create">regenerate selected part</s:String>
     <s:String x:Key="L.Generates">regenerate all parts</s:String>
     <s:String x:Key="L.ShowCharas">show combobox charas</s:String>
@@ -103,6 +115,8 @@
     <s:String x:Key="St.LegacyBroken">scene-local action set is incomplete: {0}</s:String>
     <s:String x:Key="St.NoSafeActionSource">no complete action source; hardware output is disabled</s:String>
     <s:String x:Key="St.RawUnavailable">raw scene data is unavailable; regeneration controls are disabled</s:String>
+    <s:String x:Key="St.ModeNoData">no raw data for {0} in this scene; rescan the scene</s:String>
+    <s:String x:Key="St.ModeNoDataParts">{0} part(s) have no raw data for the selected mode; rescan the scene</s:String>
     <s:String x:Key="St.ProfileListFailed">profile list failed: {0}</s:String>
     <s:String x:Key="St.ProfileUnbound">profile unbound</s:String>
     <s:String x:Key="St.UnbindNeedsPlugin">plugin is disconnected; connect it before unbinding so the scene card is updated</s:String>

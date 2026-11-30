@@ -10,6 +10,7 @@ using Studio;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -190,6 +191,55 @@ namespace KK_osr2_sr6_link
             public List<float> handjobR_twists;
             public List<float> handjobR_pitchs;
             public List<float> handjobR_rolls;
+
+            public List<float> thighsex_inserts;
+            public List<float> thighsex_surges;
+            public List<float> thighsex_sways;
+            public List<float> thighsex_twists;
+            public List<float> thighsex_pitchs;
+            public List<float> thighsex_rolls;
+
+            public List<float> buttsex_inserts;
+            public List<float> buttsex_surges;
+            public List<float> buttsex_sways;
+            public List<float> buttsex_twists;
+            public List<float> buttsex_pitchs;
+            public List<float> buttsex_rolls;
+
+            public List<float> footjobL_inserts;
+            public List<float> footjobL_surges;
+            public List<float> footjobL_sways;
+            public List<float> footjobL_twists;
+            public List<float> footjobL_pitchs;
+            public List<float> footjobL_rolls;
+
+            public List<float> footjobR_inserts;
+            public List<float> footjobR_surges;
+            public List<float> footjobR_sways;
+            public List<float> footjobR_twists;
+            public List<float> footjobR_pitchs;
+            public List<float> footjobR_rolls;
+
+            public List<float> footjobB_inserts;
+            public List<float> footjobB_surges;
+            public List<float> footjobB_sways;
+            public List<float> footjobB_twists;
+            public List<float> footjobB_pitchs;
+            public List<float> footjobB_rolls;
+
+            public List<float> armpitL_inserts;
+            public List<float> armpitL_surges;
+            public List<float> armpitL_sways;
+            public List<float> armpitL_twists;
+            public List<float> armpitL_pitchs;
+            public List<float> armpitL_rolls;
+
+            public List<float> armpitR_inserts;
+            public List<float> armpitR_surges;
+            public List<float> armpitR_sways;
+            public List<float> armpitR_twists;
+            public List<float> armpitR_pitchs;
+            public List<float> armpitR_rolls;
 
             public List<float> bodywidths;
             public string charas_name;
@@ -545,6 +595,9 @@ namespace KK_osr2_sr6_link
             public GameObject head, thightL, thightR, hips, earL, earR, mouth, breastL, breastR;
             public GameObject hand0L, hand1L, hand2L, hand0R, hand1R, hand2R, vagina;
             public GameObject penis, malehips, malethightL, malethightR, malehead;
+            // 新增模式的接觸點：大腿中點、肛門、腳、腳趾、膝蓋、肩膀、上臂、前臂
+            public GameObject midThighL, midThighR, ana, footL, footR, toesL, toesR, kneeL, kneeR;
+            public GameObject shoulderL, shoulderR, arm00L, arm00R, forearmL, forearmR;
         }
 
         // 掃描開始呼叫一次:把一對角色用到的骨頭 Transform 全抓好,取樣迴圈不再每格搜整個場景
@@ -568,6 +621,21 @@ namespace KK_osr2_sr6_link
                 hand1R = GameObject.Find(FindRootObjectPath(femaleRoot, "a_n_ind_R")),
                 hand2R = GameObject.Find(FindRootObjectPath(femaleRoot, "a_n_mid_R")),
                 vagina = GameObject.Find(FindRootObjectPath(femaleRoot, "a_n_kokan")),
+                midThighL = GameObject.Find(FindRootObjectPath(femaleRoot, "a_n_leg_L")),
+                midThighR = GameObject.Find(FindRootObjectPath(femaleRoot, "a_n_leg_R")),
+                ana = GameObject.Find(FindRootObjectPath(femaleRoot, "a_n_ana")),
+                footL = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_foot_L")),
+                footR = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_foot_R")),
+                toesL = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_toes_L")),
+                toesR = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_toes_R")),
+                kneeL = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_leg01_L")),
+                kneeR = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_leg01_R")),
+                shoulderL = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_shoulder_L")),
+                shoulderR = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_shoulder_R")),
+                arm00L = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_arm00_L")),
+                arm00R = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_arm00_R")),
+                forearmL = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_forearm01_L")),
+                forearmR = GameObject.Find(FindRootObjectPath(femaleRoot, "cf_j_forearm01_R")),
             };
         }
 
@@ -623,6 +691,48 @@ namespace KK_osr2_sr6_link
             data.handjobR_twists = new List<float>();
             data.handjobR_rolls = new List<float>();
             data.handjobR_pitchs = new List<float>();
+            data.thighsex_inserts = new List<float>();
+            data.thighsex_surges = new List<float>();
+            data.thighsex_sways = new List<float>();
+            data.thighsex_twists = new List<float>();
+            data.thighsex_rolls = new List<float>();
+            data.thighsex_pitchs = new List<float>();
+            data.buttsex_inserts = new List<float>();
+            data.buttsex_surges = new List<float>();
+            data.buttsex_sways = new List<float>();
+            data.buttsex_twists = new List<float>();
+            data.buttsex_rolls = new List<float>();
+            data.buttsex_pitchs = new List<float>();
+            data.footjobL_inserts = new List<float>();
+            data.footjobL_surges = new List<float>();
+            data.footjobL_sways = new List<float>();
+            data.footjobL_twists = new List<float>();
+            data.footjobL_rolls = new List<float>();
+            data.footjobL_pitchs = new List<float>();
+            data.footjobR_inserts = new List<float>();
+            data.footjobR_surges = new List<float>();
+            data.footjobR_sways = new List<float>();
+            data.footjobR_twists = new List<float>();
+            data.footjobR_rolls = new List<float>();
+            data.footjobR_pitchs = new List<float>();
+            data.footjobB_inserts = new List<float>();
+            data.footjobB_surges = new List<float>();
+            data.footjobB_sways = new List<float>();
+            data.footjobB_twists = new List<float>();
+            data.footjobB_rolls = new List<float>();
+            data.footjobB_pitchs = new List<float>();
+            data.armpitL_inserts = new List<float>();
+            data.armpitL_surges = new List<float>();
+            data.armpitL_sways = new List<float>();
+            data.armpitL_twists = new List<float>();
+            data.armpitL_rolls = new List<float>();
+            data.armpitL_pitchs = new List<float>();
+            data.armpitR_inserts = new List<float>();
+            data.armpitR_surges = new List<float>();
+            data.armpitR_sways = new List<float>();
+            data.armpitR_twists = new List<float>();
+            data.armpitR_rolls = new List<float>();
+            data.armpitR_pitchs = new List<float>();
             data.bodywidths = new List<float>();
             action_list.Add(data);
             bone_cache[charas_name] = bones;
@@ -690,6 +800,66 @@ namespace KK_osr2_sr6_link
             float pitch_angle = Pitch_angle(p3, p4, p6, p7);
 
             return new float[] { dis, surge, sway, twist_angle, roll_angle, pitch_angle };
+        }
+
+        private static float[] Zero6()
+        {
+            return new float[6];
+        }
+
+        // 寫檔固定用小數點，不然歐洲語系會寫成 0,5，parser 讀不到
+        private static string Inv(float v) => v.ToString(CultureInfo.InvariantCulture);
+
+        private static string Inv(double v) => v.ToString(CultureInfo.InvariantCulture);
+
+        // 新模式的共用算法：anchor 是接觸點，latFrom/latTo 是部位寬度方向（給 twist），
+        // bodyTo 是軀幹參考點（給 roll/pitch；要跟寬度方向垂直，角度才會落在中間）。
+        private float[] Dis_angle_part(Vector3 anchor, Vector3 latFrom, Vector3 latTo, Vector3 bodyTo)
+        {
+            Vector3 penisPos = penis.transform.position;
+            Vector3 mL = malethightL.transform.position;
+            Vector3 mR = malethightR.transform.position;
+
+            // 只用男方自己的骨頭建座標系。用 anchor 和男方兩腿建平面會把 anchor 位移消掉，
+            // 算出來只剩陰莖根部的固定偏移，L1/L2 幾乎不會動。
+            Vector3 right = (mR - mL).normalized;
+            Vector3 up = malehead.transform.position - malehips.transform.position;
+            up -= right * Vector3.Dot(up, right);
+            if (up.sqrMagnitude < 0.000001f) up = Vector3.up - right * Vector3.Dot(Vector3.up, right);
+            up.Normalize();
+            Vector3 fwd = Vector3.Cross(right, up).normalized;
+
+            Vector3 rel = anchor - penisPos;
+            float insert = -rel.magnitude;
+            float surge = Vector3.Dot(rel, fwd);
+            float sway = Vector3.Dot(rel, right);
+
+            float twist = Twist_angle(latFrom, latTo, penisPos, mL, mR);
+            float roll = Roll_angle(anchor, bodyTo, mL, mR);
+            float pitch = Pitch_angle(anchor, bodyTo, mL, mR);
+            return new float[] { insert, surge, sway, twist, roll, pitch };
+        }
+
+        private float[] Dis_angle_foot(Vector3 foot, Vector3 toes, Vector3 knee)
+        {
+            Vector3 axis = (toes - foot).normalized;
+            // 腳的寬度方向。腳尖方向跟衝刺方向平行，拿它當 twist 線正負號會亂跳。
+            Vector3 lat = Vector3.Cross(axis, (knee - foot).normalized);
+            if (lat.sqrMagnitude < 0.000001f) lat = Vector3.Cross(axis, Vector3.up);
+            lat.Normalize();
+            // roll/pitch 用小腿方向（垂直腳尖），角度才不會卡在 ±90
+            return Dis_angle_part(foot, foot, foot + lat * 0.1f, knee);
+        }
+
+        private float[] Dis_angle_armpit(Vector3 shoulder, Vector3 arm00, Vector3 forearm, Vector3 maleUp, Vector3 femaleUp, Vector3 head)
+        {
+            // 鎖骨中點再往腋窩下方偏 4 公分
+            Vector3 anchor = (shoulder + arm00) / 2f - femaleUp * 0.04f;
+            Vector3 axis = (forearm - arm00).normalized;
+            Vector3 lat = Vector3.Cross(axis, maleUp);
+            if (lat.sqrMagnitude < 0.000001f) lat = Vector3.Cross(axis, Vector3.right);
+            lat.Normalize();
+            return Dis_angle_part(anchor, arm00, arm00 + lat * 0.1f, head);
         }
 
         public float[] Get_position(Vector3 p1, Vector3 p2, Vector3 p3, Vector3 p4) //vagina,penis,maleL,maleR.
@@ -1033,6 +1203,52 @@ namespace KK_osr2_sr6_link
                     float handjobR_twist = handjobR[3];
                     float handjobR_roll = handjobR[4];
                     float handjobR_pitch = handjobR[5];
+
+                    bool hasThigh = bs.midThighL != null && bs.midThighR != null;
+                    float[] thighsex = hasThigh
+                        ? Dis_angle_part((bs.midThighL.transform.position + bs.midThighR.transform.position) / 2f,
+                            bs.midThighL.transform.position, bs.midThighR.transform.position,
+                            bs.head.transform.position)
+                        : Zero6();
+
+                    bool hasButt = bs.ana != null && bs.thightL != null && bs.thightR != null;
+                    float[] buttsex = hasButt
+                        ? Dis_angle_part(bs.ana.transform.position,
+                            bs.thightL.transform.position, bs.thightR.transform.position,
+                            bs.head.transform.position)
+                        : Zero6();
+
+                    bool hasFootL = bs.footL != null && bs.toesL != null && bs.kneeL != null;
+                    float[] footjobL = hasFootL
+                        ? Dis_angle_foot(bs.footL.transform.position, bs.toesL.transform.position, bs.kneeL.transform.position)
+                        : Zero6();
+
+                    bool hasFootR = bs.footR != null && bs.toesR != null && bs.kneeR != null;
+                    float[] footjobR = hasFootR
+                        ? Dis_angle_foot(bs.footR.transform.position, bs.toesR.transform.position, bs.kneeR.transform.position)
+                        : Zero6();
+
+                    float[] footjobB = Zero6();
+                    if (hasFootL && hasFootR)
+                    {
+                        Vector3 footMid = (bs.footL.transform.position + bs.footR.transform.position) / 2f;
+                        Vector3 kneeMid = (bs.kneeL.transform.position + bs.kneeR.transform.position) / 2f;
+                        footjobB = Dis_angle_part(footMid,
+                            bs.footL.transform.position, bs.footR.transform.position,
+                            kneeMid);
+                    }
+
+                    Vector3 maleUp = (malehead.transform.position - malehips.transform.position).normalized;
+                    Vector3 femaleUp = (bs.head.transform.position - bs.hips.transform.position).normalized;
+                    bool hasArmpitL = bs.shoulderL != null && bs.arm00L != null && bs.forearmL != null;
+                    float[] armpitL = hasArmpitL
+                        ? Dis_angle_armpit(bs.shoulderL.transform.position, bs.arm00L.transform.position, bs.forearmL.transform.position, maleUp, femaleUp, bs.head.transform.position)
+                        : Zero6();
+                    bool hasArmpitR = bs.shoulderR != null && bs.arm00R != null && bs.forearmR != null;
+                    float[] armpitR = hasArmpitR
+                        ? Dis_angle_armpit(bs.shoulderR.transform.position, bs.arm00R.transform.position, bs.forearmR.transform.position, maleUp, femaleUp, bs.head.transform.position)
+                        : Zero6();
+
                     float bodywidth = Vector3.Distance(femalethightL.transform.position, femalethightR.transform.position) * 3;
                     if (pitch_angle < 0) { surge = -surge; }
                     if (roll_angle < 0) { sway = -sway; }
@@ -1068,6 +1284,48 @@ namespace KK_osr2_sr6_link
                         data.handjobR_twists.Add(handjobR_twist);
                         data.handjobR_rolls.Add(handjobR_roll);
                         data.handjobR_pitchs.Add(handjobR_pitch);
+                        data.thighsex_inserts.Add(thighsex[0]);
+                        data.thighsex_surges.Add(thighsex[1]);
+                        data.thighsex_sways.Add(thighsex[2]);
+                        data.thighsex_twists.Add(thighsex[3]);
+                        data.thighsex_rolls.Add(thighsex[4]);
+                        data.thighsex_pitchs.Add(thighsex[5]);
+                        data.buttsex_inserts.Add(buttsex[0]);
+                        data.buttsex_surges.Add(buttsex[1]);
+                        data.buttsex_sways.Add(buttsex[2]);
+                        data.buttsex_twists.Add(buttsex[3]);
+                        data.buttsex_rolls.Add(buttsex[4]);
+                        data.buttsex_pitchs.Add(buttsex[5]);
+                        data.footjobL_inserts.Add(footjobL[0]);
+                        data.footjobL_surges.Add(footjobL[1]);
+                        data.footjobL_sways.Add(footjobL[2]);
+                        data.footjobL_twists.Add(footjobL[3]);
+                        data.footjobL_rolls.Add(footjobL[4]);
+                        data.footjobL_pitchs.Add(footjobL[5]);
+                        data.footjobR_inserts.Add(footjobR[0]);
+                        data.footjobR_surges.Add(footjobR[1]);
+                        data.footjobR_sways.Add(footjobR[2]);
+                        data.footjobR_twists.Add(footjobR[3]);
+                        data.footjobR_rolls.Add(footjobR[4]);
+                        data.footjobR_pitchs.Add(footjobR[5]);
+                        data.footjobB_inserts.Add(footjobB[0]);
+                        data.footjobB_surges.Add(footjobB[1]);
+                        data.footjobB_sways.Add(footjobB[2]);
+                        data.footjobB_twists.Add(footjobB[3]);
+                        data.footjobB_rolls.Add(footjobB[4]);
+                        data.footjobB_pitchs.Add(footjobB[5]);
+                        data.armpitL_inserts.Add(armpitL[0]);
+                        data.armpitL_surges.Add(armpitL[1]);
+                        data.armpitL_sways.Add(armpitL[2]);
+                        data.armpitL_twists.Add(armpitL[3]);
+                        data.armpitL_rolls.Add(armpitL[4]);
+                        data.armpitL_pitchs.Add(armpitL[5]);
+                        data.armpitR_inserts.Add(armpitR[0]);
+                        data.armpitR_surges.Add(armpitR[1]);
+                        data.armpitR_sways.Add(armpitR[2]);
+                        data.armpitR_twists.Add(armpitR[3]);
+                        data.armpitR_rolls.Add(armpitR[4]);
+                        data.armpitR_pitchs.Add(armpitR[5]);
                         data.bodywidths.Add(bodywidth);
                     }
                 }
@@ -1092,41 +1350,33 @@ namespace KK_osr2_sr6_link
                             Logger.LogInfo(data.inserts.Count());
                             for (int i = 0; i < data.inserts.Count(); i++)
                             {
-                                writer.WriteLine(
-                                        data.inserts[i] + "/"
-                                        + data.surges[i] + "/"
-                                        + data.sways[i] + "/"
-                                        + data.twists[i] + "/"
-                                        + data.rolls[i] + "/"
-                                        + data.pitchs[i] + "/"
-                                        + play_times[i] + "/"
-                                        + Timeline.Timeline.duration + "/"
-                                        + data.bodywidths[i] + "/"
-                                        + data.blowjob_inserts[i] + "/"
-                                        + data.blowjob_surges[i] + "/"
-                                        + data.blowjob_sways[i] + "/"
-                                        + data.blowjob_twists[i] + "/"
-                                        + data.blowjob_rolls[i] + "/"
-                                        + data.blowjob_pitchs[i] + "/"
-                                        + data.breastsex_inserts[i] + "/"
-                                        + data.breastsex_surges[i] + "/"
-                                        + data.breastsex_sways[i] + "/"
-                                        + data.breastsex_twists[i] + "/"
-                                        + data.breastsex_rolls[i] + "/"
-                                        + data.breastsex_pitchs[i] + "/"
-                                        + data.handjobL_inserts[i] + "/"
-                                        + data.handjobL_surges[i] + "/"
-                                        + data.handjobL_sways[i] + "/"
-                                        + data.handjobL_twists[i] + "/"
-                                        + data.handjobL_rolls[i] + "/"
-                                        + data.handjobL_pitchs[i] + "/"
-                                        + data.handjobR_inserts[i] + "/"
-                                        + data.handjobR_surges[i] + "/"
-                                        + data.handjobR_sways[i] + "/"
-                                        + data.handjobR_twists[i] + "/"
-                                        + data.handjobR_rolls[i] + "/"
-                                        + data.handjobR_pitchs[i] + "/"
-                                        );
+                                writer.WriteLine(string.Join("/",
+                                    Inv(data.inserts[i]), Inv(data.surges[i]), Inv(data.sways[i]),
+                                    Inv(data.twists[i]), Inv(data.rolls[i]), Inv(data.pitchs[i]),
+                                    Inv(play_times[i]), Inv(Timeline.Timeline.duration), Inv(data.bodywidths[i]),
+                                    Inv(data.blowjob_inserts[i]), Inv(data.blowjob_surges[i]), Inv(data.blowjob_sways[i]),
+                                    Inv(data.blowjob_twists[i]), Inv(data.blowjob_rolls[i]), Inv(data.blowjob_pitchs[i]),
+                                    Inv(data.breastsex_inserts[i]), Inv(data.breastsex_surges[i]), Inv(data.breastsex_sways[i]),
+                                    Inv(data.breastsex_twists[i]), Inv(data.breastsex_rolls[i]), Inv(data.breastsex_pitchs[i]),
+                                    Inv(data.handjobL_inserts[i]), Inv(data.handjobL_surges[i]), Inv(data.handjobL_sways[i]),
+                                    Inv(data.handjobL_twists[i]), Inv(data.handjobL_rolls[i]), Inv(data.handjobL_pitchs[i]),
+                                    Inv(data.handjobR_inserts[i]), Inv(data.handjobR_surges[i]), Inv(data.handjobR_sways[i]),
+                                    Inv(data.handjobR_twists[i]), Inv(data.handjobR_rolls[i]), Inv(data.handjobR_pitchs[i]),
+                                    Inv(data.thighsex_inserts[i]), Inv(data.thighsex_surges[i]), Inv(data.thighsex_sways[i]),
+                                    Inv(data.thighsex_twists[i]), Inv(data.thighsex_rolls[i]), Inv(data.thighsex_pitchs[i]),
+                                    Inv(data.buttsex_inserts[i]), Inv(data.buttsex_surges[i]), Inv(data.buttsex_sways[i]),
+                                    Inv(data.buttsex_twists[i]), Inv(data.buttsex_rolls[i]), Inv(data.buttsex_pitchs[i]),
+                                    Inv(data.footjobL_inserts[i]), Inv(data.footjobL_surges[i]), Inv(data.footjobL_sways[i]),
+                                    Inv(data.footjobL_twists[i]), Inv(data.footjobL_rolls[i]), Inv(data.footjobL_pitchs[i]),
+                                    Inv(data.footjobR_inserts[i]), Inv(data.footjobR_surges[i]), Inv(data.footjobR_sways[i]),
+                                    Inv(data.footjobR_twists[i]), Inv(data.footjobR_rolls[i]), Inv(data.footjobR_pitchs[i]),
+                                    Inv(data.footjobB_inserts[i]), Inv(data.footjobB_surges[i]), Inv(data.footjobB_sways[i]),
+                                    Inv(data.footjobB_twists[i]), Inv(data.footjobB_rolls[i]), Inv(data.footjobB_pitchs[i]),
+                                    Inv(data.armpitL_inserts[i]), Inv(data.armpitL_surges[i]), Inv(data.armpitL_sways[i]),
+                                    Inv(data.armpitL_twists[i]), Inv(data.armpitL_rolls[i]), Inv(data.armpitL_pitchs[i]),
+                                    Inv(data.armpitR_inserts[i]), Inv(data.armpitR_surges[i]), Inv(data.armpitR_sways[i]),
+                                    Inv(data.armpitR_twists[i]), Inv(data.armpitR_rolls[i]), Inv(data.armpitR_pitchs[i])
+                                    ));
                             }
                         }
                     }

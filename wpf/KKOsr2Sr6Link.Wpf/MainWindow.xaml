@@ -194,11 +194,18 @@
                                 <ComboBox Grid.Column="1" x:Name="PartList" Margin="0,0,16,0"/>
                                 <TextBlock Grid.Column="2" Text="{DynamicResource L.LovemakingMode}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <ComboBox Grid.Column="3" x:Name="ModeList" Margin="0,0,16,0">
-                                    <ComboBoxItem IsSelected="True">normal</ComboBoxItem>
-                                    <ComboBoxItem>blowjob</ComboBoxItem>
-                                    <ComboBoxItem>breastsex</ComboBoxItem>
-                                    <ComboBoxItem>handjobL</ComboBoxItem>
-                                    <ComboBoxItem>handjobR</ComboBoxItem>
+                                    <ComboBoxItem Tag="normal" IsSelected="True" Content="{DynamicResource L.ModeNormal}"/>
+                                    <ComboBoxItem Tag="blowjob" Content="{DynamicResource L.ModeBlowjob}"/>
+                                    <ComboBoxItem Tag="breastsex" Content="{DynamicResource L.ModeBreastsex}"/>
+                                    <ComboBoxItem Tag="handjobL" Content="{DynamicResource L.ModeHandjobL}"/>
+                                    <ComboBoxItem Tag="handjobR" Content="{DynamicResource L.ModeHandjobR}"/>
+                                    <ComboBoxItem Tag="thighsex" Content="{DynamicResource L.ModeThighsex}"/>
+                                    <ComboBoxItem Tag="buttsex" Content="{DynamicResource L.ModeButtsex}"/>
+                                    <ComboBoxItem Tag="footjobL" Content="{DynamicResource L.ModeFootjobL}"/>
+                                    <ComboBoxItem Tag="footjobR" Content="{DynamicResource L.ModeFootjobR}"/>
+                                    <ComboBoxItem Tag="footjobB" Content="{DynamicResource L.ModeFootjobB}"/>
+                                    <ComboBoxItem Tag="armpitL" Content="{DynamicResource L.ModeArmpitL}"/>
+                                    <ComboBoxItem Tag="armpitR" Content="{DynamicResource L.ModeArmpitR}"/>
                                 </ComboBox>
                                  <Button Grid.Column="4" x:Name="CreatePartBtn" Content="{DynamicResource L.Create}" Click="CreatePart_Click" Margin="0,0,6,0"/>
                                  <Button Grid.Column="5" x:Name="GenerateBtn" Content="{DynamicResource L.Generates}" Click="Generate_Click"/>

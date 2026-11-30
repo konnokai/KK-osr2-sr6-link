@@ -8,6 +8,9 @@ public class SceneTxtParserTests
     // 33 "/"-delimited fields; value = field index so we can assert routing.
     private static string DataLine() => string.Join("/", Enumerable.Range(0, 33));
 
+    // 75 fields = 33 old + 42 new mode fields.
+    private static string DataLine75() => string.Join("/", Enumerable.Range(0, 75));
+
     [Fact]
     public void OldVersion_FirstLineNotNew_ReturnsNoData()
     {
@@ -42,6 +45,54 @@ public class SceneTxtParserTests
         // handjobR tail
         Assert.Equal(27f, d.HandjobRInserts[0]);
         Assert.Equal(32f, d.HandjobRPitchs[0]);
+    }
+
+    [Fact]
+    public void ExtraModeFields_RouteFrom33To74()
+    {
+        var text = "New\nchaF_001-chaM_001\n" + DataLine75();
+        var d = Assert.Single(SceneTxtParser.Parse(text).Data);
+
+        Assert.True(d.HasExtraModes);
+        Assert.Equal(33f, d.ThighsexInserts[0]);
+        Assert.Equal(34f, d.ThighsexSurges[0]);
+        Assert.Equal(35f, d.ThighsexSways[0]);
+        Assert.Equal(38f, d.ThighsexPitchs[0]);
+        Assert.Equal(40f, d.ButtsexSurges[0]);
+        Assert.Equal(41f, d.ButtsexSways[0]);
+        Assert.Equal(45f, d.FootjobLInserts[0]);
+        Assert.Equal(46f, d.FootjobLSurges[0]);
+        Assert.Equal(47f, d.FootjobLSways[0]);
+        Assert.Equal(51f, d.FootjobRInserts[0]);
+        Assert.Equal(52f, d.FootjobRSurges[0]);
+        Assert.Equal(57f, d.FootjobBInserts[0]);
+        Assert.Equal(58f, d.FootjobBSurges[0]);
+        Assert.Equal(63f, d.ArmpitLInserts[0]);
+        Assert.Equal(64f, d.ArmpitLSurges[0]);
+        Assert.Equal(70f, d.ArmpitRSurges[0]);
+        Assert.Equal(71f, d.ArmpitRSways[0]);
+        Assert.Equal(74f, d.ArmpitRPitchs[0]);
+    }
+
+    [Fact]
+    public void Old33FieldLine_LeavesExtraModesEmpty()
+    {
+        var d = Assert.Single(SceneTxtParser.Parse("New\nchaF_001-chaM_001\n" + DataLine()).Data);
+
+        Assert.False(d.HasExtraModes);
+        Assert.Empty(d.ThighsexInserts);
+        Assert.Empty(d.ArmpitRPitchs);
+    }
+
+    [Fact]
+    public void MixedLineLengths_DropExtraModesForThePair()
+    {
+        var text = "New\nchaF_001-chaM_001\n" + DataLine75() + "\n" + DataLine() + "\n" + DataLine75();
+        var d = Assert.Single(SceneTxtParser.Parse(text).Data);
+
+        Assert.False(d.HasExtraModes);
+        Assert.Empty(d.ThighsexInserts);
+        Assert.Empty(d.FootjobBInserts);
     }
 
     [Fact]

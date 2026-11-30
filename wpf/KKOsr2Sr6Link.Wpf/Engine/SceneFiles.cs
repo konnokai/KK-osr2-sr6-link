@@ -100,12 +100,14 @@ public static class SceneFiles
 
     // The Qt app stores handjob modes as "handjob(Detecting girl left/right hand)"; WPF uses the
     // short "handjobL"/"handjobR" internally. Translate at the file boundary so cfgs round-trip both
-    // ways. Other modes (normal/blowjob/breastsex) match verbatim and pass through.
+    // ways. Empty or unknown values fall back to normal, as the Qt app did.
     private static string ModeFromQt(string mode) => mode switch
     {
         "handjob(Detecting girl left hand)" => "handjobL",
         "handjob(Detecting girl right hand)" => "handjobR",
-        _ => mode,
+        "normal" or "blowjob" or "breastsex" or "thighsex" or "buttsex"
+            or "footjobL" or "footjobR" or "footjobB" or "armpitL" or "armpitR" => mode,
+        _ => "normal",
     };
 
     private static string ModeToQt(string mode) => mode switch

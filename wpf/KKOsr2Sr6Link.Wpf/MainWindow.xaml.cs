@@ -118,7 +118,7 @@ public partial class MainWindow : Window
     private void Generate_Click(object s, RoutedEventArgs e)
     {
         if (_lovemakingDatas.Count == 0 || _editors[0].Values.Count == 0) { Status(L("St.RawUnavailable")); return; }
-        try { RegenerateScripter(); Status(L("St.RegeneratedParts", _sceneParts.Count)); }
+        try { RegenerateScripter(); }
         catch (Exception ex) { Status(L("St.GenerateFailed", ex.Message)); }
     }
 
@@ -127,26 +127,32 @@ public partial class MainWindow : Window
     private void RegenerateScripter()
     {
         int len = _editors[0].Values.Count;
-        for (int p = 0; p < _sceneParts.Count; p++) RegeneratePart(p, len);
+        int done = 0, skipped = 0;
+        for (int p = 0; p < _sceneParts.Count; p++)
+        {
+            if (RegeneratePart(p, len)) done++; else skipped++;
+        }
         _overview.Values = _editors[0].Values;
         for (int a = 0; a < 6; a++) _editors[a].Refresh();
         _overview.Refresh();
+        Status(skipped > 0 ? L("St.ModeNoDataParts", skipped) : L("St.RegeneratedParts", done));
     }
 
     // Re-derive all six axes for one scene part from its chara/mode raw streams. Shared by
     // "generates" (all parts) and the single-part "create" button (creaet_btn).
-    private void RegeneratePart(int p, int len)
+    private bool RegeneratePart(int p, int len)
     {
         int partBegin = _sceneParts[p].Part;
         int partEnd = (p == _sceneParts.Count - 1) ? len : _sceneParts[p + 1].Part;
 
         var d = FindLovemakingData(_sceneParts[p].Charas);
-        if (d == null) return;
+        if (d == null) return false;
         var (ins, su, sw, tw, ro, pi) = SourceStreams(d, _sceneParts[p].LovemakingMode);
+        if (ins.Count == 0 || ins.All(v => v == 0f)) return false;
 
         partEnd = Math.Min(partEnd, Math.Min(ins.Count, len));
         int n = partEnd - partBegin;
-        if (n <= 0) return;
+        if (n <= 0) return true;
 
         float segMax = float.MinValue, segMin = float.MaxValue, surgeSum = 0, swaySum = 0;
         for (int i = partBegin; i < partEnd; i++)
@@ -167,6 +173,7 @@ public partial class MainWindow : Window
             _editors[4].Values[i] = Clamp(999 / 2 - (int)(ro[i] * 11.1f));
             _editors[5].Values[i] = Clamp(999 / 2 + (int)(pi[i] * 11.1f / 2f));
         }
+        return true;
     }
 
     // Single-part "create": recompute only the currently selected part (mirrors creaet_btn).
@@ -178,7 +185,11 @@ public partial class MainWindow : Window
         { Status(L("St.CreateNoPart")); return; }
         try
         {
-            RegeneratePart(p, _editors[0].Values.Count);
+            if (!RegeneratePart(p, _editors[0].Values.Count))
+            {
+                Status(L("St.ModeNoData", ModeLabel(_sceneParts[p].LovemakingMode)));
+                return;
+            }
             _overview.Values = _editors[0].Values;
             for (int a = 0; a < 6; a++) _editors[a].Refresh();
             _overview.Refresh();
@@ -197,9 +208,9 @@ public partial class MainWindow : Window
         string charas = ComposePairLabel();
         var d = FindLovemakingData(charas);
         if (d == null) { Status(L("St.RebuildNoData", charas)); return; }
-        string mode = (ModeList.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "normal";
+        string mode = (ModeList.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "normal";
         var (ins, su, sw, tw, ro, pi) = SourceStreams(d, mode);
-        if (ins.Count == 0) return;
+        if (ins.Count == 0 || ins.All(v => v == 0f)) { Status(L("St.ModeNoData", ModeLabel(mode))); return; }
 
         bool all = RebuildAllCheck.IsChecked == true;
         int len = _editors[0].Values.Count;
@@ -244,6 +255,7 @@ public partial class MainWindow : Window
     private static int Clamp(int v) => v < 0 ? 0 : v > 999 ? 999 : v;
 
     // The raw stream set a part uses depends on its lovemaking mode (mainwindow.cpp:1800-1812).
+    private static readonly List<float> NoSamples = new();
     private static (List<float>, List<float>, List<float>, List<float>, List<float>, List<float>)
         SourceStreams(LovemakingData d, string mode) => mode switch
         {
@@ -251,7 +263,16 @@ public partial class MainWindow : Window
             "breastsex" => (d.BreastsexInserts, d.BreastsexSurges, d.BreastsexSways, d.BreastsexTwists, d.BreastsexRolls, d.BreastsexPitchs),
             "handjobL"  => (d.HandjobLInserts,  d.HandjobLSurges,  d.HandjobLSways,  d.HandjobLTwists,  d.HandjobLRolls,  d.HandjobLPitchs),
             "handjobR"  => (d.HandjobRInserts,  d.HandjobRSurges,  d.HandjobRSways,  d.HandjobRTwists,  d.HandjobRRolls,  d.HandjobRPitchs),
-            _           => (d.Inserts,          d.Surges,          d.Sways,          d.Twists,          d.Rolls,          d.Pitchs),
+            "thighsex"  => (d.ThighsexInserts,  d.ThighsexSurges,  d.ThighsexSways,  d.ThighsexTwists,  d.ThighsexRolls,  d.ThighsexPitchs),
+            "buttsex"   => (d.ButtsexInserts,   d.ButtsexSurges,   d.ButtsexSways,   d.ButtsexTwists,   d.ButtsexRolls,   d.ButtsexPitchs),
+            "footjobL"  => (d.FootjobLInserts,  d.FootjobLSurges,  d.FootjobLSways,  d.FootjobLTwists,  d.FootjobLRolls,  d.FootjobLPitchs),
+            "footjobR"  => (d.FootjobRInserts,  d.FootjobRSurges,  d.FootjobRSways,  d.FootjobRTwists,  d.FootjobRRolls,  d.FootjobRPitchs),
+            "footjobB"  => (d.FootjobBInserts,  d.FootjobBSurges,  d.FootjobBSways,  d.FootjobBTwists,  d.FootjobBRolls,  d.FootjobBPitchs),
+            "armpitL"   => (d.ArmpitLInserts,   d.ArmpitLSurges,   d.ArmpitLSways,   d.ArmpitLTwists,   d.ArmpitLRolls,   d.ArmpitLPitchs),
+            "armpitR"   => (d.ArmpitRInserts,   d.ArmpitRSurges,   d.ArmpitRSways,   d.ArmpitRTwists,   d.ArmpitRRolls,   d.ArmpitRPitchs),
+            "normal"    => (d.Inserts,          d.Surges,          d.Sways,          d.Twists,          d.Rolls,          d.Pitchs),
+            // 不認得的模式不要偷偷用 normal，空串流會讓呼叫端顯示「請重新掃描」
+            _           => (NoSamples, NoSamples, NoSamples, NoSamples, NoSamples, NoSamples),
         };
 
     private LovemakingData? FindLovemakingData(string charas)
@@ -327,7 +348,7 @@ public partial class MainWindow : Window
         {
             if (_syncingPart) return;
             int p = PartList.SelectedIndex;
-            if (p >= 0 && p < _sceneParts.Count) _sceneParts[p].LovemakingMode = (ModeList.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "normal";
+            if (p >= 0 && p < _sceneParts.Count) _sceneParts[p].LovemakingMode = (ModeList.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "normal";
         };
     }
 
@@ -393,11 +414,29 @@ public partial class MainWindow : Window
         _syncingPart = false;
     }
 
-    private static void SelectComboItem(ComboBox combo, string content)
+    private static void SelectComboItem(ComboBox combo, string value)
     {
         foreach (var it in combo.Items)
-            if ((it as ComboBoxItem)?.Content?.ToString() == content) { combo.SelectedItem = it; return; }
+            if ((it as ComboBoxItem)?.Tag?.ToString() == value) { combo.SelectedItem = it; return; }
     }
+
+    // 下拉選單顯示翻譯，存檔和 SourceStreams 一律用 Tag 裡的原始模式 key
+    private string ModeLabel(string mode) => mode switch
+    {
+        "normal" => L("L.ModeNormal"),
+        "blowjob" => L("L.ModeBlowjob"),
+        "breastsex" => L("L.ModeBreastsex"),
+        "handjobL" => L("L.ModeHandjobL"),
+        "handjobR" => L("L.ModeHandjobR"),
+        "thighsex" => L("L.ModeThighsex"),
+        "buttsex" => L("L.ModeButtsex"),
+        "footjobL" => L("L.ModeFootjobL"),
+        "footjobR" => L("L.ModeFootjobR"),
+        "footjobB" => L("L.ModeFootjobB"),
+        "armpitL" => L("L.ModeArmpitL"),
+        "armpitR" => L("L.ModeArmpitR"),
+        _ => mode,
+    };
 
     private void LoadConfigIntoUi()
     {

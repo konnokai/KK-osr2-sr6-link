@@ -33,6 +33,18 @@
     <s:String x:Key="L.BoysList">男角清單</s:String>
     <s:String x:Key="L.SelectPart">選擇片段</s:String>
     <s:String x:Key="L.LovemakingMode">愛愛模式</s:String>
+    <s:String x:Key="L.ModeNormal">正常</s:String>
+    <s:String x:Key="L.ModeBlowjob">口交</s:String>
+    <s:String x:Key="L.ModeBreastsex">乳交</s:String>
+    <s:String x:Key="L.ModeHandjobL">左手交</s:String>
+    <s:String x:Key="L.ModeHandjobR">右手交</s:String>
+    <s:String x:Key="L.ModeThighsex">素股</s:String>
+    <s:String x:Key="L.ModeButtsex">臀交</s:String>
+    <s:String x:Key="L.ModeFootjobL">左腳交</s:String>
+    <s:String x:Key="L.ModeFootjobR">右腳交</s:String>
+    <s:String x:Key="L.ModeFootjobB">雙腳交</s:String>
+    <s:String x:Key="L.ModeArmpitL">左腋交</s:String>
+    <s:String x:Key="L.ModeArmpitR">右腋交</s:String>
     <s:String x:Key="L.Create">重建選取的單一片段</s:String>
     <s:String x:Key="L.Generates">重建全部片段</s:String>
     <s:String x:Key="L.ShowCharas">顯示清單角色</s:String>
@@ -103,6 +115,8 @@
     <s:String x:Key="St.LegacyBroken">場景本地 action set 不完整：{0}</s:String>
     <s:String x:Key="St.NoSafeActionSource">沒有完整的 action 來源；已停用硬體輸出</s:String>
     <s:String x:Key="St.RawUnavailable">找不到場景原始資料；已停用重建功能</s:String>
+    <s:String x:Key="St.ModeNoData">此場景沒有 {0} 模式的原始資料，請重新掃描場景</s:String>
+    <s:String x:Key="St.ModeNoDataParts">有 {0} 個片段沒有所選模式的原始資料，請重新掃描場景</s:String>
     <s:String x:Key="St.ProfileListFailed">profile 清單失敗：{0}</s:String>
     <s:String x:Key="St.ProfileUnbound">已解除 profile 綁定</s:String>
     <s:String x:Key="St.UnbindNeedsPlugin">plugin 未連線。要先連上 plugin 才能解除綁定，場景卡片才會跟著更新</s:String>
