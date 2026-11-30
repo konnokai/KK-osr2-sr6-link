@@ -32,7 +32,6 @@ public partial class MainWindow : Window
     private string _cardProfileKey = "";
     // 解除綁定後，plugin 送出、還在排隊的訊息仍帶著舊 key；收到不帶 key 的訊息前，舊 key 也算同一個場景
     private string _unbindingKey = "";
-    private string _selectedProfileKey = "";
     private List<string> _profiles = new();
     private bool _bindingNeedsSceneSave;
     private bool _invalidPlaybackIndexReported;
@@ -570,7 +569,6 @@ public partial class MainWindow : Window
         _cardProfileKey = cardProfileKey ?? "";
         _unbindingKey = "";
         _profileKey = "";
-        _selectedProfileKey = "";
         _actionSource = SceneActionSource.None;
         _lovemakingDatas = new List<LovemakingData>();
         _invalidPlaybackIndexReported = false;
@@ -762,7 +760,8 @@ public partial class MainWindow : Window
     {
         if (ProfilePreview == null) return;
         ProfilePreview.Source = null;
-        string key = _selectedProfileKey;
+        // 壞掉的 profile 會讓 _profileKey 留著但來源已退回場景本地，不能拿它去顯示預覽
+        string key = _actionSource == SceneActionSource.SharedProfile ? _profileKey : "";
         if (string.IsNullOrEmpty(key)) return;
         string path = _filePath == "" ? "" : ResolvedPath();
         string root = string.IsNullOrEmpty(path) ? GameRootBox.Text : GameRootFor(path);
@@ -795,7 +794,6 @@ public partial class MainWindow : Window
         _cardProfileKey = "";
         _unbindingKey = "";
         _profileKey = "";
-        _selectedProfileKey = "";
         _lovemakingDatas = new List<LovemakingData>();
         _bindingNeedsSceneSave = false;
         _invalidPlaybackIndexReported = false;
@@ -860,6 +858,8 @@ public partial class MainWindow : Window
         {
             SaveScripter(AxisInfo.ProfileStem(GameRootFor(ResolvedPath()), _profileKey));
             SaveProfileAssets(_profileKey);
+            // 預覽圖檔已被覆蓋，重讀一次，不然畫面會停在存檔前的舊圖
+            UpdateProfilePreview();
         }
         else
             SaveScripter(ResolvedPath());
@@ -913,15 +913,10 @@ public partial class MainWindow : Window
         {
             string root = _filePath == "" ? GameRootBox.Text : GameRootFor(ResolvedPath());
             _profiles = string.IsNullOrEmpty(root) ? new List<string>() : SceneFiles.ListCompleteProfiles(root);
-            if (_actionSource == SceneActionSource.SharedProfile && _profiles.Contains(_profileKey))
-                _selectedProfileKey = _profileKey;
-            else if (!_profiles.Contains(_selectedProfileKey))
-                _selectedProfileKey = "";
         }
         catch (Exception ex)
         {
             _profiles = new List<string>();
-            _selectedProfileKey = "";
             Status(L("St.ProfileListFailed", ex.Message));
         }
     }
@@ -934,13 +929,10 @@ public partial class MainWindow : Window
             : _actionSource == SceneActionSource.SceneLocal
                 ? L("St.SceneLocalSource")
                 : L("St.NoSafeActionSource");
-        SaveSharedProfileBtn.Content = string.IsNullOrEmpty(_profileKey)
-            ? L("L.SaveSharedProfile")
-            : L("L.SaveSharedProfile") + ": " + _profileKey;
-        SaveSharedProfileBtn.IsEnabled = _actionSource == SceneActionSource.SharedProfile && _editors[0].Values.Count > 0;
-        ProfileSelectionLabel.Text = string.IsNullOrEmpty(_selectedProfileKey) ? L("L.SelectSharedProfile") : _selectedProfileKey;
+        ProfileSelectionLabel.Text = _actionSource == SceneActionSource.SharedProfile && !string.IsNullOrEmpty(_profileKey)
+            ? _profileKey
+            : L("L.SelectSharedProfile");
         ProfilePickerButton.IsEnabled = _filePath != "" && _profiles.Count > 0;
-        LoadSharedProfileBtn.IsEnabled = _filePath != "" && !string.IsNullOrEmpty(_selectedProfileKey);
         ProfileStatusLabel.Text = _bindingNeedsSceneSave ? L("St.ProfileNeedsSceneSave") : "";
         UpdateProfilePreview();
     }
@@ -948,19 +940,31 @@ public partial class MainWindow : Window
     private void ProfilePicker_Click(object s, RoutedEventArgs e)
     {
         if (_filePath == "" || _profiles.Count == 0) return;
+        bool shared = _actionSource == SceneActionSource.SharedProfile;
+        string path = _filePath;
         string root = GameRootFor(ResolvedPath());
-        var dialog = new ProfileSelectorWindow(this, root, _profiles, _selectedProfileKey);
-        if (dialog.ShowDialog() == true && !string.IsNullOrEmpty(dialog.SelectedProfileKey))
-        {
-            _selectedProfileKey = dialog.SelectedProfileKey;
-            UpdateProfileUi();
-        }
-    }
+        var dialog = new ProfileSelectorWindow(this, root, _profiles, shared ? _profileKey : "");
+        if (dialog.ShowDialog() != true || string.IsNullOrEmpty(dialog.SelectedProfileKey)) return;
+        // 圖庫開著時 plugin 可能已經換場景，這時綁下去會寫進新場景的卡片
+        if (path != _filePath) return;
 
-    private void LoadSharedProfile_Click(object s, RoutedEventArgs e)
-    {
-        if (!string.IsNullOrEmpty(_selectedProfileKey))
-            BindProfile(_selectedProfileKey, "St.ProfileLoaded");
+        string key = dialog.SelectedProfileKey;
+        if (shared && string.Equals(key, _profileKey, StringComparison.Ordinal))
+        {
+            // 點同一張圖：重讀會丟掉未存的編輯，只有綁定還沒寫進卡片時才需要重送
+            if (!_bindingNeedsSceneSave)
+            {
+                Status(L("St.ProfileBound", key));
+                return;
+            }
+            bool sent = _server.SendProfileBinding(key);
+            _bindingNeedsSceneSave = !sent;
+            UpdateProfileUi();
+            Status(sent ? L("St.ProfileBound", key) : L("St.ProfilePluginDisconnected"));
+            return;
+        }
+
+        BindProfile(key, "St.ProfileLoaded");
     }
 
     private bool BindProfile(string key, string statusKey)
@@ -981,7 +985,6 @@ public partial class MainWindow : Window
             ApplyActionSet(actionSet);
             _profileKey = key;
             _cardProfileKey = key;
-            _selectedProfileKey = key;
             _actionSource = SceneActionSource.SharedProfile;
             _engine.ResetDedup();
 
@@ -1026,40 +1029,12 @@ public partial class MainWindow : Window
         catch (Exception ex) { Status(L("St.SaveFailed", ex.Message)); }
     }
 
-    private void ForkProfile_Click(object s, RoutedEventArgs e)
-    {
-        if (_filePath == "") { Status(L("St.NoScene")); return; }
-        if (_editors[0].Values.Count == 0) { Status(L("St.NoSafeActionSource")); return; }
-        if (!TryReadNewProfileKey(out var key)) return;
-        try
-        {
-            SceneFiles.SaveActionSet(AxisInfo.ProfileStem(GameRootFor(ResolvedPath()), key), CurrentAxisScripts(), _sceneParts);
-            SaveProfileAssets(key);
-            BindProfile(key, "St.ProfileForked");
-        }
-        catch (Exception ex) { Status(L("St.SaveFailed", ex.Message)); }
-    }
-
     private AxisScript[] CurrentAxisScripts()
     {
         var axes = new AxisScript[6];
         for (int a = 0; a < 6; a++)
             axes[a] = new AxisScript { Values = _editors[a].Values, MaxValue = _sliders[a].MaxValue, MinValue = _sliders[a].MinValue };
         return axes;
-    }
-
-    private void SaveSharedProfile_Click(object s, RoutedEventArgs e)
-    {
-        if (_actionSource != SceneActionSource.SharedProfile || string.IsNullOrEmpty(_profileKey))
-        { Status(L("St.NoSafeActionSource")); return; }
-        try
-        {
-            SceneFiles.SaveActionSet(AxisInfo.ProfileStem(GameRootFor(ResolvedPath()), _profileKey), CurrentAxisScripts(), _sceneParts);
-            SaveProfileAssets(_profileKey);
-            RefreshProfileList();
-            Status(L("St.SharedProfileSaved", _profileKey));
-        }
-        catch (Exception ex) { Status(L("St.SaveFailed", ex.Message)); }
     }
 
     private void UnbindProfile_Click(object s, RoutedEventArgs e)

@@ -43,9 +43,6 @@
     <s:String x:Key="L.SaveScripter">save scripter</s:String>
     <s:String x:Key="L.ProfileSelector">shared profile</s:String>
     <s:String x:Key="L.CreateSharedProfile">create shared</s:String>
-    <s:String x:Key="L.ForkProfile">fork profile</s:String>
-    <s:String x:Key="L.SaveSharedProfile">save shared profile</s:String>
-    <s:String x:Key="L.LoadSharedProfile">load profile</s:String>
     <s:String x:Key="L.SelectSharedProfile">select profile</s:String>
     <s:String x:Key="L.ProfileGalleryTitle">shared profile gallery</s:String>
     <s:String x:Key="L.NoProfilePreview">no preview</s:String>
@@ -97,8 +94,6 @@
     <s:String x:Key="St.ProfileKeyInvalid">invalid profile key: {0}</s:String>
     <s:String x:Key="St.ProfileAlreadyExists">profile already exists: {0}</s:String>
     <s:String x:Key="St.ProfileCreated">created and bound shared profile: {0}</s:String>
-    <s:String x:Key="St.ProfileForked">forked and bound shared profile: {0}</s:String>
-    <s:String x:Key="St.SharedProfileSaved">saved shared profile: {0}</s:String>
     <s:String x:Key="St.ProfileBound">bound shared profile: {0}</s:String>
     <s:String x:Key="St.ProfileLoaded">loaded shared profile: {0}</s:String>
     <s:String x:Key="St.ProfileNeedsSceneSave">save the Studio scene once to store this binding in the card</s:String>

@@ -43,9 +43,6 @@
     <s:String x:Key="L.SaveScripter">儲存腳本</s:String>
     <s:String x:Key="L.ProfileSelector">共用 profile</s:String>
     <s:String x:Key="L.CreateSharedProfile">建立共用</s:String>
-    <s:String x:Key="L.ForkProfile">分叉 profile</s:String>
-    <s:String x:Key="L.SaveSharedProfile">儲存共用 profile</s:String>
-    <s:String x:Key="L.LoadSharedProfile">載入 profile</s:String>
     <s:String x:Key="L.SelectSharedProfile">選擇 profile</s:String>
     <s:String x:Key="L.ProfileGalleryTitle">共用 profile 圖庫</s:String>
     <s:String x:Key="L.NoProfilePreview">沒有預覽圖</s:String>
@@ -97,8 +94,6 @@
     <s:String x:Key="St.ProfileKeyInvalid">profile key 無效：{0}</s:String>
     <s:String x:Key="St.ProfileAlreadyExists">profile 已存在：{0}</s:String>
     <s:String x:Key="St.ProfileCreated">已建立並綁定共用 profile：{0}</s:String>
-    <s:String x:Key="St.ProfileForked">已分叉並綁定共用 profile：{0}</s:String>
-    <s:String x:Key="St.SharedProfileSaved">已儲存共用 profile：{0}</s:String>
     <s:String x:Key="St.ProfileBound">已綁定共用 profile：{0}</s:String>
     <s:String x:Key="St.ProfileLoaded">已載入共用 profile：{0}</s:String>
     <s:String x:Key="St.ProfileNeedsSceneSave">請再儲存一次 Studio 場景，將此綁定寫入卡片</s:String>

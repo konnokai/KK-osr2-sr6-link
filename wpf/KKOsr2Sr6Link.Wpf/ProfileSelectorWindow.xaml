@@ -4,7 +4,7 @@
         Title="{DynamicResource L.ProfileGalleryTitle}"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource Bg}" Foreground="{StaticResource Fg}"
-        ResizeMode="CanResize">
+        ResizeMode="CanResize" PreviewMouseWheel="Window_PreviewMouseWheel">
     <Grid Margin="14">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>

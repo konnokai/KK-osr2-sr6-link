@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -14,8 +15,8 @@ using KKOsr2Sr6Link.Wpf.Localization;
 namespace KKOsr2Sr6Link.Wpf;
 
 /// <summary>
-/// Selects a shared profile from a paged preview gallery. Selection only returns the key;
-/// MainWindow keeps the explicit load action that changes the scene binding.
+/// Selects a shared profile from a paged preview gallery. Clicking a tile returns its key;
+/// MainWindow binds it immediately.
 /// </summary>
 public partial class ProfileSelectorWindow : Window
 {
@@ -31,6 +32,9 @@ public partial class ProfileSelectorWindow : Window
     private readonly IReadOnlyList<string> _profiles;
     private readonly string _selectedKey;
     private int _page;
+    private int _wheelDelta;
+
+    private int PageCount => Math.Max(1, (_profiles.Count + ProfilesPerPage - 1) / ProfilesPerPage);
 
     public string? SelectedProfileKey { get; private set; }
 
@@ -81,7 +85,7 @@ public partial class ProfileSelectorWindow : Window
 
     private void ShowPage()
     {
-        int pageCount = Math.Max(1, (_profiles.Count + ProfilesPerPage - 1) / ProfilesPerPage);
+        int pageCount = PageCount;
         _page = Math.Clamp(_page, 0, pageCount - 1);
         ProfileGrid.ItemsSource = _profiles.Skip(_page * ProfilesPerPage).Take(ProfilesPerPage)
             .Select(key => new ProfileTile(
@@ -101,15 +105,27 @@ public partial class ProfileSelectorWindow : Window
         DialogResult = true;
     }
 
-    private void PreviousPage_Click(object sender, RoutedEventArgs e)
+    private void PreviousPage_Click(object sender, RoutedEventArgs e) => MovePage(-1);
+
+    private void NextPage_Click(object sender, RoutedEventArgs e) => MovePage(1);
+
+    // 觸控板一次只給幾十，累積到一格（120）才翻頁，不然輕輕一滑就跳好幾頁
+    private void Window_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        _page--;
-        ShowPage();
+        e.Handled = true;
+        if (e.Delta == 0) return;
+        _wheelDelta += e.Delta;
+        if (Math.Abs(_wheelDelta) < 120) return;
+        MovePage(_wheelDelta > 0 ? -1 : 1);
+        _wheelDelta = 0;
     }
 
-    private void NextPage_Click(object sender, RoutedEventArgs e)
+    private void MovePage(int delta)
     {
-        _page++;
+        int pageCount = PageCount;
+        int page = Math.Clamp(_page + delta, 0, pageCount - 1);
+        if (page == _page) return;
+        _page = page;
         ShowPage();
     }
 

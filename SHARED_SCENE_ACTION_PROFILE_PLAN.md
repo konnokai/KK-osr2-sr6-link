@@ -239,13 +239,13 @@ Add the shared-profile controls near the current Save button in `MainWindow.xaml
 Required UI state:
 
 - Current source: `Scene local` or `Shared: <profileKey>`.
-- Profile selector listing complete profiles under `_profiles`.
-- `Create shared profile`: save the current in-memory axes and parts under a new validated key, bind the current scene, update `.sr6ref`, and notify the plugin.
-- `Fork profile`: copy the current in-memory axes and parts to a new key and bind only the current scene to it.
+- Profile selector listing complete profiles under `_profiles`; clicking a tile binds it immediately, with no separate load button.
+- `Create shared profile` sits above the selector: save the current in-memory axes and parts under a new validated key, bind the current scene, update `.sr6ref`, and notify the plugin.
 - `Clear shared binding`: clear the reference and return to a safe scene-local source only when one exists or after explicitly saving the current data locally.
-- Existing Save button writes to the active source.
-- Shared Save button text must clearly identify global impact, for example `Save shared profile: <profileKey>`.
+- Existing Save button writes to the active source, so a bound shared profile is saved through it and needs no separate shared Save button.
 - Show `Save the Studio scene once to store this binding in the card` after a binding change.
+
+The earlier `Fork profile` control is dropped: it behaved exactly like `Create shared profile`. Creating a profile from a bound scene still gives an independent copy.
 
 Do not add profile rename, profile deletion, profile usage counting, live file watching, or batch card rewriting in this phase.
 
@@ -370,7 +370,7 @@ Qt source should not require changes in this phase.
 - Implement shared, legacy, and raw load precedence.
 - Permit shared-profile loading without raw `.txt`.
 - Route Save to the active action source.
-- Add create, select, fork, and clear-binding UI.
+- Add create, select (click-to-bind), and clear-binding UI.
 - Add localization and status messages.
 - Extend round-trip tests for two scenes sharing one profile and one scene forking.
 
@@ -430,7 +430,7 @@ The feature is complete when all of these are demonstrated:
 3. Load Scene B and observe the same saved curve and scene parts without rebuilding bindings.
 4. Replace character cards while retaining `chaF_...` and `chaM_...` slots and confirm parts resolve to the new display names.
 5. Create Scene C by Studio Save As and confirm the profile binding and scene-browser badge persist.
-6. Fork Scene C to another profile, edit it, and confirm Scene A and Scene B remain unchanged.
+6. Create a new shared profile from Scene C, edit it, and confirm Scene A and Scene B remain unchanged.
 7. Load a profile-bound scene with no raw `.txt` and confirm normal playback works while regeneration controls are unavailable.
 8. Load a legacy scene with no card metadata or `.sr6ref` and confirm existing behavior is unchanged.
 9. Break a profile by removing one axis file and confirm the red badge, visible warning, safe fallback, and no invalid hardware output.
